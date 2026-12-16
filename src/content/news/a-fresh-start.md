@@ -8,6 +8,8 @@ draft: true
 pinned: true
 ---
 
+![Spawn Day](../../assets/spawn_day.png)
+
 Welcome to Station48, an inclusive and welcoming community Minecraft server for all players—whether you’re a seasoned adventurer, a creative builder, or just looking for a cozy place to unwind!
 
 We’re a vibrant community of developers (especially Astro Devs!), builders, and gamers who love to collaborate, create, and enjoy the magic of Minecraft together. Whether you’re catching Pokémon, decorating your dream home, or exploring new lands, Station48 has a place for you.

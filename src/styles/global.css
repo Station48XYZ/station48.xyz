@@ -570,6 +570,11 @@ code {
     color: var(--diamond);
 }
 
+.news-post-content img {
+    max-width: 100%;
+    height: auto;
+}
+
 .faq details {
     padding: 0.75rem 0.9rem;
     margin-bottom: 0.75rem;
