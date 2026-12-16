@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import ThemeManager from "../components/ThemeManager.astro";
 
 interface Props {
     title: string;
@@ -17,6 +18,7 @@ const discordJson = new URL("/discord.json", siteUrl);
 <html lang="en">
     <head>
         <meta charset="utf-8" />
+        <ThemeManager />
         <link rel="icon" type="image/png" href="/favicon.png" />
         <meta name="viewport" content="width=device-width" />
         <meta name="generator" content={Astro.generator} />
