@@ -21,11 +21,71 @@ const sectionHref = (sectionId: string) =>
     </a>
     <nav aria-label="Main navigation">
         <ul class="nav-list">
-            <li><a href={sectionHref("join")}>Join</a></li>
-            <li><a href={sectionHref("features")}>Features</a></li>
-            <li><a href={sectionHref("rules")}>Rules</a></li>
-            <li><a href="/news">News</a></li>
-            <li><a href={sectionHref("faq")}>FAQ</a></li>
+            <li>
+                <a href={sectionHref("join")}>Join</a>
+            </li>
+            <li>
+                <a href={sectionHref("features")}>Features</a>
+            </li>
+            <li>
+                <a href={sectionHref("rules")}>Rules</a>
+            </li>
+            <li>
+                <a href={sectionHref("faq")}>FAQ</a>
+            </li>
+            <li>
+                <a href="/news">News</a>
+            </li>
+            <li class="theme-control">
+                <button
+                    id="theme-preference"
+                    class="theme-toggle"
+                    type="button"
+                    data-preference="system"
+                    aria-label="Theme: System. Switch to Light."
+                    title="Theme: System. Switch to Light."
+                    disabled
+                >
+                    <svg
+                        data-icon="system"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <rect x="3" y="4" width="18" height="13" rx="1"></rect>
+                        <path d="M8 21h8M12 17v4"></path>
+                    </svg>
+                    <svg
+                        data-icon="light"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+                    </svg>
+                    <svg
+                        data-icon="dark"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
+                    </svg>
+                </button>
+            </li>
             <!-- <li>
                 <a
                     href={webstoreUrl}
@@ -37,3 +97,32 @@ const sectionHref = (sectionId: string) =>
         </ul>
     </nav>
 </header>
+
+<script>
+    const themeButton =
+        document.querySelector<HTMLButtonElement>("#theme-preference");
+    const themes = ["system", "light", "dark"] as const;
+
+    if (themeButton) {
+        const updateButton = () => {
+            const current = window.theme.getTheme();
+            const next = themes[(themes.indexOf(current) + 1) % themes.length];
+            const label = `Theme: ${current}. Switch to ${next}.`;
+            themeButton.dataset.preference = current;
+            themeButton.setAttribute("aria-label", label);
+            themeButton.title = label;
+        };
+
+        updateButton();
+        themeButton.disabled = false;
+        themeButton.addEventListener("click", () => {
+            const next =
+                themes[
+                    (themes.indexOf(window.theme.getTheme()) + 1) %
+                        themes.length
+                ];
+            window.theme.setTheme(next);
+        });
+        document.addEventListener("theme-changed", updateButton);
+    }
+</script>

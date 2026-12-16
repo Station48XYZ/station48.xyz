@@ -1,0 +1,86 @@
+<script is:inline>
+    window.theme ??= (() => {
+        const defaultTheme = "system";
+        const storageKey = "station48-theme-preference";
+        const mediaMatcher = window.matchMedia("(prefers-color-scheme: light)");
+        let systemTheme = mediaMatcher.matches ? "light" : "dark";
+        let preference = defaultTheme;
+
+        try {
+            const stored = localStorage.getItem(storageKey);
+            if (
+                stored === "light" ||
+                stored === "dark" ||
+                stored === "system"
+            ) {
+                preference = stored;
+            }
+        } catch (error) {
+            console.error("Could not read the theme preference:", error);
+        }
+
+        mediaMatcher.addEventListener("change", (event) => {
+            systemTheme = event.matches ? "light" : "dark";
+            applyTheme(preference);
+        });
+
+        window.addEventListener("storage", (event) => {
+            if (event.key !== storageKey && event.key !== null) return;
+            preference =
+                event.newValue === "light" || event.newValue === "dark"
+                    ? event.newValue
+                    : defaultTheme;
+            applyTheme(preference);
+        });
+
+        function applyTheme(theme) {
+            const resolvedTheme = theme === "system" ? systemTheme : theme;
+            document.documentElement.dataset.theme = resolvedTheme;
+            document.dispatchEvent(
+                new CustomEvent("theme-changed", {
+                    detail: { theme, systemTheme, defaultTheme },
+                }),
+            );
+        }
+
+        function setTheme(theme = defaultTheme) {
+            if (theme !== "light" && theme !== "dark" && theme !== "system") {
+                throw new TypeError("Invalid theme preference");
+            }
+            preference = theme;
+            try {
+                localStorage.setItem(storageKey, theme);
+            } catch (error) {
+                console.error("Could not save the theme preference:", error);
+            }
+            applyTheme(preference);
+        }
+
+        function getTheme() {
+            return preference;
+        }
+
+        function getSystemTheme() {
+            return systemTheme;
+        }
+
+        function getDefaultTheme() {
+            return defaultTheme;
+        }
+
+        return { setTheme, getTheme, getSystemTheme, getDefaultTheme };
+    })();
+    document.documentElement.dataset.theme =
+        window.theme.getTheme() === "system"
+            ? window.theme.getSystemTheme()
+            : window.theme.getTheme();
+</script>
+
+{/*
+// Disabled since we are not using Astro's View Transitions.
+<!--script>
+    // document.addEventListener("astro:after-swap", () =>
+    //     window.theme.setTheme(window.theme.getTheme()),
+    // );
+</script-->
+*/}

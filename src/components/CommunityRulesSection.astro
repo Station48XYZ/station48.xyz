@@ -14,13 +14,11 @@ rules.sort((a, b) => a.data.order - b.data.order);
     </p>
 
     <ol>
-        {
-            rules.map((rule) => (
-                <li>
-                    <strong>{rule.data.strongText}</strong>
-                    {rule.data.detail && <span> {rule.data.detail}</span>}
-                </li>
-            ))
-        }
+        {rules.map((rule) => (
+            <li>
+                <strong>{rule.data.strongText}</strong>
+                {rule.data.detail && <span> {rule.data.detail}</span>}
+            </li>
+        ))}
     </ol>
 </section>
