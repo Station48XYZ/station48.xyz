@@ -17,7 +17,7 @@ templates.
 
 ## Upstream Summit
 
-This repository contains **Summit**, the official default theme for [PayNow.gg](https://paynow.gg).  
+This repository contains [**Summit**](https://github.com/paynow-gg/summit-template), the official default theme for [PayNow.gg](https://paynow.gg).  
 It’s a modern, responsive, and highly customizable template that provides the baseline design and user experience for PayNow stores.
 
 ### Features
