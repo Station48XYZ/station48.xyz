@@ -1,0 +1,274 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="flex-1 flex items-center justify-center min-h-[60vh]">
+    <div class="w-full max-w-lg mx-auto flex-1">
+        <div class="bg-content rounded-2xl shadow-2xl p-8 border border-content-light">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-primary rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                    <i class="fa-solid fa-user text-2xl text-white"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-white mb-2">
+                    Enter Your Username
+                </h1>
+                <p class="text-muted text-sm">
+                    Please enter your username to continue
+                </p>
+            </div>
+
+            <form method="post" class="space-y-6">
+                {% if store.platform == "minecraft_geyser" %}
+                <input type="hidden" name="platform" id="platform-input" value="java" />
+                <div>
+                    <label class="block text-sm font-medium text-white mb-2">Minecraft Edition</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button
+                            type="button"
+                            id="btn-java"
+                            onclick="selectPlatform('java')"
+                            class="platform-btn flex items-center gap-3 p-4 rounded-xl border-2 border-content-light bg-content-light hover:border-primary transition-all duration-200 text-left selected"
+                        >
+                            <div class="platform-icon w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 border border-white/10 bg-primary/20">
+                                <i class="fa-solid fa-mug-hot text-primary text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-white text-sm">Java</div>
+                                <div class="text-xs text-muted">Java Edition</div>
+                            </div>
+                        </button>
+                        <button
+                            type="button"
+                            id="btn-bedrock"
+                            onclick="selectPlatform('bedrock')"
+                            class="platform-btn flex items-center gap-3 p-4 rounded-xl border-2 border-content-light bg-content-light hover:border-primary transition-all duration-200 text-left"
+                        >
+                            <div class="platform-icon w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 border border-white/10 bg-white/5">
+                                <i class="fa-solid fa-cube text-slate-300 text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-white text-sm">Bedrock</div>
+                                <div class="text-xs text-muted">Bedrock Edition</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div>
+                    <label for="username" class="block text-sm font-medium text-white mb-2">
+                        {{ platform_identifier_name }}
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-user text-muted text-sm"></i>
+                        </div>
+                        <input
+                            type="text"
+                            name="username"
+                            id="username"
+                            class="w-full pl-10 pr-4 py-3 bg-content-light border border-content-light rounded-xl text-white placeholder-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                            placeholder="Enter your username"
+                            required
+                            autocomplete="username"
+                            maxlength="32"
+                        />
+                    </div>
+                    <p class="mt-2 text-xs text-muted" id="username-hint">
+                        Your {{ platform_identifier_name }}
+                    </p>
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full bg-primary btn-shine text-white font-bold py-3 px-4 rounded-xl hover:opacity-75 transition-all duration-200 flex items-center justify-center gap-2"
+                >
+                    <span>Continue</span>
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                </button>
+
+                <div class="text-center">
+                    <p class="text-xs text-muted">
+                        By continuing, you agree to our
+                        <a href="/legal/terms-of-service" class="text-primary hover:text-white transition-colors">
+                            Terms of Service
+                        </a>
+                        and
+                        <a href="/legal/privacy-policy" class="text-primary hover:text-white transition-colors">
+                            Privacy Policy
+                        </a>
+                    </p>
+                </div>
+            </form>
+        </div>
+
+        <div class="mt-6 bg-content-light rounded-xl p-4 border border-content-light">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0">
+                    <i class="fa-solid fa-shield-alt text-primary text-lg mt-0.5"></i>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-white text-sm mb-1">Secure Authentication</h3>
+                    <p class="text-xs text-muted leading-relaxed">
+                        Your information is protected with industry-standard security.
+                        We only use your username for account identification and order processing.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center">
+            <p class="text-xs text-muted">
+                Need help?
+                <a href="/support" class="text-primary hover:text-white transition-colors">
+                    Contact Support
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectPlatform(platform) {
+    document.getElementById('platform-input').value = platform;
+
+    document.querySelectorAll('.platform-btn').forEach(btn => {
+        btn.classList.remove('selected', 'border-primary');
+        btn.classList.add('border-content-light');
+    });
+
+    const active = document.getElementById('btn-' + platform);
+    active.classList.add('selected', 'border-primary');
+    active.classList.remove('border-content-light');
+
+    const hint = document.getElementById('username-hint');
+    if (hint) {
+        hint.textContent = platform === 'bedrock'
+            ? 'A single * is automatically added before Bedrock usernames.'
+            : hint.dataset.default;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const usernameInput = document.getElementById('username');
+    const form = usernameInput.closest('form');
+    const hint = document.getElementById('username-hint');
+    if (hint) hint.dataset.default = hint.textContent;
+
+    // Init Java as selected
+    const platformInput = document.getElementById('platform-input');
+    if (platformInput) selectPlatform(platformInput.value || 'java');
+
+    usernameInput.focus();
+
+    usernameInput.addEventListener('input', function(e) {
+        let value = e.target.value;
+
+        e.target.value = value;
+
+        if (value.length >= 2) {
+            e.target.classList.remove('border-red-500');
+            e.target.classList.add('border-green-500');
+        } else if (value.length > 0) {
+            e.target.classList.remove('border-green-500');
+            e.target.classList.add('border-red-500');
+        } else {
+            e.target.classList.remove('border-green-500', 'border-red-500');
+        }
+    });
+
+    form.addEventListener('submit', function(e) {
+        const username = usernameInput.value.trim();
+
+        if (username.length < 3) {
+            e.preventDefault();
+            usernameInput.focus();
+            usernameInput.classList.add('border-red-500');
+
+            let errorDiv = form.querySelector('.error-message');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message text-red-400 text-sm mt-2 text-center';
+                form.appendChild(errorDiv);
+            }
+            errorDiv.textContent = 'Username must be at least 2 characters long';
+
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 3000);
+        }
+    });
+
+    usernameInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            form.submit();
+        }
+    });
+});
+</script>
+
+<style>
+input:focus {
+    box-shadow: 0 0 0 3px rgba(117, 77, 212, 0.1);
+}
+
+.platform-btn.selected {
+    border-color: var(--color-primary, #754dd4);
+    background-color: rgba(117, 77, 212, 0.14);
+    position: relative;
+}
+
+.platform-btn.selected .platform-icon {
+    background-color: rgba(117, 77, 212, 0.25);
+}
+
+.platform-btn.selected::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 18px;
+    height: 18px;
+    background-color: var(--color-primary, #754dd4);
+    border-radius: 50%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+    background-size: 11px;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+form.submitting button {
+    opacity: 0.7;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+form.submitting button::after {
+    content: '';
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top: 2px solid currentColor;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 8px;
+}
+
+.player-wrapper {
+    display: none !important;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 640px) {
+    .login-container {
+        padding: 1rem;
+    }
+}
+</style>
+{% endblock %}

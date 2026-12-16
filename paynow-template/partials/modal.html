@@ -1,0 +1,577 @@
+<div x-cloak x-show="modal.isOpen" 
+     x-transition:enter="transition ease-out duration-300"
+     x-transition:enter-start="opacity-0"
+     x-transition:enter-end="opacity-100"
+     x-transition:leave="transition ease-in duration-200"
+     x-transition:leave-start="opacity-100"
+     x-transition:leave-end="opacity-0"
+     class="fixed inset-0 z-50 overflow-y-auto">
+    
+    <div @click="closeModal()" 
+         class="fixed inset-0 bg-black/90 transition-opacity"></div>
+    
+    <div class="flex items-center justify-center min-h-full p-4">
+        <div x-show="modal.isOpen"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="relative bg-content rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto" x-data="{ showGift: false, expandedCategories: [] }">
+            
+            <button @click="closeModal()" 
+                    class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors z-10">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+            
+            <div x-show="modal.type === 'storeMenu'" class="p-8">
+                <h2 class="text-3xl font-bold mb-6 text-center">Store Categories</h2>
+                
+                <div class="space-y-4 max-h-[440px] overflow-y-auto modal-nav">
+                    {% if page != "home" %}
+                        <a href="/" class="blocks hidden bg-content-light rounded-xl p-4 hover:bg-primary transition-colors group">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-primary group-hover:bg-white group-hover:text-white rounded-lg flex items-center justify-center transition-colors">
+                                    <i class="fa-solid fa-house text-lg"></i> 
+                                </div>
+                                <div>
+                                    <h3 class="font-bold">Home</h3>
+                                    <p class="text-sm text-muted">
+                                        Back to our home page
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    {% endif %}
+                    
+                    {% for navlink in navlinks %}
+                    <div class="bg-content-light rounded-xl overflow-hidden">
+                        <div class="relative">
+                            <div class="flex items-center gap-4 p-4 hover:bg-primary transition-colors group">
+                                <div class="w-12 h-12 bg-primary group-hover:bg-white group-hover:text-white rounded-lg flex items-center justify-center transition-colors">
+                                    {% if navlink.tag_slug == 'giftcards' %}
+                                        <i class="fa-solid fa-gift text-lg"></i>
+                                    {% elseif navlink.tag_slug == 'ranks' %}
+                                        <i class="fa-solid fa-crown text-lg"></i>
+                                    {% elseif navlink.tag_slug == 'bundles' %}
+                                        <i class="fa-solid fa-box text-lg"></i>
+                                    {% else %}
+                                        <i class="fa-solid fa-star text-lg"></i>
+                                    {% endif %}
+                                </div>
+                                <a href="/products?tag={{ navlink.tag_query }}" 
+                                   @click="closeModal()" 
+                                   class="flex-1 hover:text-white transition-colors">
+                                    <h3 class="font-bold">{{ navlink.name }}</h3>
+                                    <p class="text-sm text-muted">
+                                        {% if navlink.tag_slug == 'giftcards' %}
+                                            Store credit for purchases
+                                        {% elseif navlink.tag_slug == 'ranks' %}
+                                            Exclusive server privileges
+                                        {% elseif navlink.tag_slug == 'bundles' %}
+                                            Seasonal item packages
+                                        {% else %}
+                                            Other items and services
+                                        {% endif %}
+                                    </p>
+                                </a>
+                                {% if navlink.children and navlink.children|length > 0 %}
+                                    <button @click.stop="expandedCategories.includes('{{ navlink.node_id }}') ? expandedCategories = expandedCategories.filter(id => id !== '{{ navlink.node_id }}') : expandedCategories.push('{{ navlink.node_id }}')" 
+                                            class="cursor-pointer w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/20 flex items-center justify-center transition-all hover:scale-110">
+                                        <i :class="expandedCategories.includes('{{ navlink.node_id }}') ? 'fa-chevron-up' : 'fa-chevron-down'" 
+                                           class="fa-solid text-sm transition-transform duration-200"></i>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        {% if navlink.children and navlink.children|length > 0 %}
+                        <div x-show="expandedCategories.includes('{{ navlink.node_id }}')" 
+                             x-transition:enter="transition ease-out duration-300"
+                             x-transition:enter-start="opacity-0 max-h-0"
+                             x-transition:enter-end="opacity-100 max-h-96"
+                             x-transition:leave="transition ease-in duration-200"
+                             x-transition:leave-start="opacity-100 max-h-96"
+                             x-transition:leave-end="opacity-0 max-h-0"
+                             class="overflow-hidden">
+                            <div class="bg-content-light/50 border-t border-white/5">
+                                {% for child in navlink.children %}
+                                <a href="/products?tag={{ child.tag_query }}" 
+                                   @click="closeModal()" 
+                                   class="flex items-center gap-4 ml-2 p-4 hover:bg-primary/20 transition-colors group">
+                                    <div class="w-10 h-10 cursor-pointer relative overflow-hidden bg-white/10 flex items-center justify-center rounded-lg shadow-lg transition-all duration-300 hover:text-white">
+                                        <i class="fa-solid fa-external-link-alt text-muted"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-semibold text-sm">{{ child.name }}</h4>
+                                        <p class="text-xs text-muted">
+                                            {% if child.tag_slug == 'upgrades' %}
+                                                Enhance your rank privileges
+                                            {% else %}
+                                                View items in this category
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    {% for custom_page in custom_pages %}
+                        {% if not custom_page.settings %}
+                            {% if custom_page.path starts with '/' %}
+                                {% set page_parsed_path = custom_page.path %}
+                            {% else %}
+                                {% set page_parsed_path = '/' ~ custom_page.path %}
+                            {% endif %}
+                            <a href="{{ page_parsed_path }}" class="block bg-content-light rounded-xl p-4 hover:bg-primary transition-colors group {% if request.path == page_parsed_path %}active{% endif %}">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-12 h-12 bg-primary group-hover:bg-white group-hover:text-white rounded-lg flex items-center justify-center transition-colors">
+                                        <i class="fa-solid fa-file-lines text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold"> {{ custom_page.title }}</h3>
+                                        <p class="text-sm text-muted">
+                                            Click to view
+                                        </p>
+                                    </div>
+                                </div>
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div x-show="modal.type === 'productInfo'" class="p-8">
+
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-primary rounded-2xl mx-auto mb-4 flex items-center justify-center relative">
+                        <i class="fa-solid fa-box text-2xl text-white"></i>
+                        <div x-show="modal.data?.allowGifting && modal.data?.allowOnetimePurchase" @click="showGift = ! showGift" class="gift-icon transition-all hover:opacity-80 w-9 h-9 bg-content-light text-white flex items-center justify-center absolute top-0 right-0 -m-3 rounded-full">
+                            <i class="fa-solid fa-gift"></i>
+                        </div>
+                    </div>
+                    <h2 x-text="modal.data?.name || 'Product'" class="text-2xl font-bold text-white"></h2>
+                    <div class="flex items-center flex-col justify-center gap-2">
+                        <div class="price flex gap-2 items-center justify-center mt-2">
+                            <p x-text="modal.data?.price || '$0.00'" class="text-primary text-xl font-bold"></p>
+                            <p x-text="modal.data?.currency || ''"></p>
+                        </div>
+                        <div class="vat flex items-center justify-center gap-1 text-muted text-xs mt-2" x-show="modal.data?.vatRatePercentage">
+                            <div class="flex items-center justify-center gap-1 rounded-full bg-content-light px-3 py-1 shadow-xl">
+                                INCL.
+                                <p class="text-primary font-bold" x-text="modal.data?.vatRatePercentage || ''"></p>%
+                                <p x-text="modal.data?.vatRateName || ''"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4" x-show="showGift">
+                    <div id="giftActions" class="mt-2 flex flex-col gap-2 space-y-2">
+                        <input 
+                        id="idInput"
+                        type="text" 
+                        autocomplete="off" 
+                        name="card_number" 
+                        placeholder="Enter {{ auth_provider == 'steam' ? 'SteamID64' : auth_provider }}"
+                        class="px-4 py-4 bg-content-light w-full rounded-xl text-center font-script outline-none text-sm">
+                        <div class="flex gap-3">
+                            <button @click="showGift = ! showGift" class="px-5 bg-content-light shadow-2xl py-4 rounded-xl cursor-pointer"><i class="fa-solid fa-arrow-left"></i></button>
+                            <button id="purchaseFromGift" @click="giftViaCart('{{ auth_provider }}')"
+                                    class="w-full bg-primary btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all">
+                                    Gift Package
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4" x-show="modal.showOptions && !showGift">
+                    <div class="bg-content-light rounded-xl p-4">
+                        <h4 class="font-bold mb-4 flex items-center gap-2 text-white">
+                            <i class="fa-solid fa-sliders text-primary"></i>
+                            Select Options
+                        </h4>
+
+                        <template x-if="modal.data?.single_game_server_only && modal.data?.gameservers && Object.keys(modal.data.gameservers).length > 0">
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-white mb-2">
+                                    <i class="fa-solid fa-server text-primary mr-1"></i>
+                                    Game Server
+                                </label>
+                                <select id="gameServerDropdown" name="gameServer" class="form-select block w-full pl-3 pr-10 py-3 text-base bg-content border border-white/10 text-white sm:text-sm rounded-lg shadow-md focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all">
+                                    <template x-for="(gameServer, key) in modal.data.gameservers" :key="key">
+                                        <option :value="gameServer.id" x-text="gameServer.name"></option>
+                                    </template>
+                                </select>
+                            </div>
+                        </template>
+
+                        <template x-if="modal.data?.custom_variables && Object.keys(modal.data.custom_variables).length > 0">
+                            <div class="space-y-4">
+                                <template x-for="(customVar, key) in modal.data.custom_variables" :key="key">
+                                    <div>
+                                        <label class="block text-sm font-medium text-white mb-2">
+                                            <i class="fa-solid fa-gear text-primary mr-1"></i>
+                                            <span x-text="customVar.name"></span>
+                                        </label>
+                                        <template x-if="customVar.type === 'dropdown'">
+                                            <select :id="'customVariables[' + customVar.identifier + ']'"
+                                                    :name="customVar.identifier"
+                                                    class="form-select block w-full pl-3 pr-10 py-3 text-base bg-content border border-white/10 text-white sm:text-sm rounded-lg shadow-md focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all">
+                                                <template x-for="option in customVar.options" :key="option.value">
+                                                    <option :value="option.value" x-text="option.name"></option>
+                                                </template>
+                                            </select>
+                                        </template>
+                                        <template x-if="customVar.type !== 'dropdown'">
+                                            <input :type="customVar.type"
+                                                   :pattern="customVar.value_regex"
+                                                   :required="true"
+                                                   :id="'customVariables[' + customVar.identifier + ']'"
+                                                   :name="customVar.identifier"
+                                                   :placeholder="customVar.description"
+                                                   class="form-input block w-full pl-3 pr-10 py-3 text-base bg-content border border-white/10 text-white placeholder:text-gray-500 sm:text-sm rounded-lg shadow-md focus:border-primary focus:ring-2 focus:ring-primary/50 transition-all" />
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button @click="modal.showOptions = false"
+                                class="px-5 bg-content-light shadow-2xl py-4 rounded-xl hover:bg-content transition-all">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <button x-show="modal.selectedAction === 'add' && modal.data?.allowOnetimePurchase" @click="addToCart(modal.data, false)"
+                                class="flex-1 bg-emerald-500 btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all">
+                            Add to Cart
+                        </button>
+                        <button x-show="modal.selectedAction === 'trial' && modal.data?.trial.enabled" @click="addToCart(modal.data, true, { period_value: modal.data?.trial?.period_value, period_scale: modal.data?.trial?.period_scale })"
+                                class="flex-1 bg-emerald-500 btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all">
+                            <span x-text="modal.data?.trial?.period_value || ''"></span>
+                            <span x-text="modal.data?.trial?.period_scale || ''"></span>
+                            Free Trial
+                        </button>
+                        <button x-show="modal.selectedAction === 'subscribe' && modal.subscription"
+                                @click="addToCart(modal.data, true)"
+                                class="flex-1 bg-primary btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all">
+                            Subscribe
+                        </button>
+                        <button x-show="modal.selectedAction === 'gift' && modal.data?.allowGifting && modal.data?.allowOnetimePurchase"
+                                @click="giftViaCart('{{ auth_provider }}')"
+                                class="flex-1 bg-primary btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all">
+                            Gift Package
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4" x-show="!showGift && !modal.showOptions">
+                    <div class="bg-content-light rounded-xl p-4">
+                        <h4 class="font-bold mb-2 flex items-center gap-2 text-white">
+                            <i class="fa-solid fa-info-circle text-primary"></i>
+                            Product Description
+                        </h4>
+                        <div x-html="modal.data?.description || 'No description available.'" class="text-muted prose prose-invert prose-sm max-w-none
+                                                    prose-headings:text-white prose-headings:font-bold prose-headings:mb-2 prose-headings:mt-4
+                                                    prose-p:mb-3 prose-p:leading-relaxed
+                                                    prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                                                    prose-strong:text-white prose-strong:font-bold
+                                                    prose-ul:list-disc prose-ul:ml-6 prose-ul:mb-3
+                                                    prose-ol:list-decimal prose-ol:ml-6 prose-ol:mb-3
+                                                    prose-li:mb-1
+                                                    prose-code:text-primary prose-code:bg-content-light prose-code:px-1 prose-code:py-0.5 prose-code:rounded
+                                                    prose-pre:bg-content-light prose-pre:p-4 prose-pre:rounded-lg prose-pre:overflow-x-auto
+                                                    prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:pl-4 prose-blockquote:italic
+                                                    prose-img:rounded-lg prose-img:shadow-lg"></div>
+                    </div>
+
+                    <!-- Tier Group: Current Plan indicator -->
+                    <div x-show="modal.data?.active_tier_group && modal.data?.active_tier_group?.active_product_id === modal.data?.id && !modal.data?.active_tier_group?.pending_change_product_id"
+                        class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-center">
+                        <div class="flex items-center justify-center gap-2 text-emerald-400 font-bold">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Current Plan</span>
+                        </div>
+                        <p class="text-sm text-muted mt-1">You are currently subscribed to this tier.</p>
+                    </div>
+
+                    <!-- Tier Group: Current Plan with pending change -->
+                    <div x-show="modal.data?.active_tier_group && modal.data?.active_tier_group?.active_product_id === modal.data?.id && modal.data?.active_tier_group?.pending_change_product_id"
+                        class="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-center space-y-3">
+                        <div class="flex items-center justify-center gap-2 text-yellow-400 font-bold">
+                            <i class="fa-solid fa-clock"></i>
+                            <span>Current Plan</span>
+                        </div>
+                        <p class="text-sm text-muted">You have a pending tier change scheduled for next renewal.</p>
+                        <button @click="cancelPendingTierChange(modal.data)"
+                                :disabled="tierChange.isLoading"
+                                class="w-full bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl py-3 font-medium hover:bg-red-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span x-show="!tierChange.isLoading" class="flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-xmark"></i>
+                                Cancel Pending Change
+                            </span>
+                            <span x-show="tierChange.isLoading" class="flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                                Canceling...
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- Tier Group: Pending change TO this product -->
+                    <div x-show="modal.data?.active_tier_group && modal.data?.active_tier_group?.pending_change_product_id === modal.data?.id && modal.data?.active_tier_group?.active_product_id !== modal.data?.id"
+                        class="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-center space-y-3">
+                        <div class="flex items-center justify-center gap-2 text-yellow-400 font-bold">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Pending Change</span>
+                        </div>
+                        <p class="text-sm text-muted">You are already switching to this tier at your next renewal.</p>
+                        <button @click="cancelPendingTierChange(modal.data)"
+                                :disabled="tierChange.isLoading"
+                                class="w-full bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl py-3 font-medium hover:bg-red-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span x-show="!tierChange.isLoading" class="flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-xmark"></i>
+                                Cancel Pending Change
+                            </span>
+                            <span x-show="tierChange.isLoading" class="flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                                Canceling...
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- Tier Group: Change to this tier button -->
+                    <div x-show="modal.data?.active_tier_group && modal.data?.active_tier_group?.active_product_id !== modal.data?.id && modal.data?.active_tier_group?.pending_change_product_id !== modal.data?.id">
+                        <button @click="previewTierChange(modal.data)"
+                                :disabled="tierChange.isLoading"
+                                class="w-full bg-primary btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span x-show="!tierChange.isLoading" class="flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                                Change to this Tier
+                            </span>
+                            <span x-show="tierChange.isLoading" class="flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                                Loading preview...
+                            </span>
+                        </button>
+                    </div>
+
+                    <!-- Non-tier-group: normal trial button -->
+                    <div x-show="!modal.data?.active_tier_group && modal.data?.trial.enabled">
+                        <button
+                            @click="addToCart(modal.data, true, { period_value: modal.data?.trial?.period_value, period_scale: modal.data?.trial?.period_scale })"
+                            class="w-full col-span-2 bg-emerald-500 btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all">
+                            <span x-text="modal.data?.trial?.period_value || ''"></span>
+                            <span x-text="modal.data?.trial?.period_scale || ''"></span>
+                            Free Trial
+                        </button>
+                    </div>
+
+                    <!-- Non-tier-group: normal add to cart / subscribe buttons -->
+                    <div x-show="!modal.data?.active_tier_group" class="flex flex-col md:flex-row gap-4">
+                        <button x-show="modal.data?.allowOnetimePurchase" @click="addToCart(modal.data, false)"
+                                class="w-full bg-emerald-500 btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all">
+                            Add to Cart
+                        </button>
+                        <button x-show="modal.subscription" @click="addToCart(modal.data, true)"
+                                class="w-full bg-primary btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all">
+                            Subscribe
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <div x-show="modal.type === 'tierChangePreview'" class="p-8">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-primary rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                        <i class="fa-solid fa-arrow-right-arrow-left text-2xl text-white"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white">Change Tier</h2>
+                    <p class="text-muted mt-1">Review your tier change details</p>
+                    <p x-show="tierChange.preview?.proration_behavior === 'immediate'" class="text-xs text-muted mt-2">
+                        <i class="fa-solid fa-credit-card mr-1 text-primary"></i>
+                        Your payment method on file will be charged automatically.
+                    </p>
+                </div>
+            
+                <div x-show="tierChange.preview" class="space-y-4">
+                    <!-- Proration behavior info -->
+                    <div class="bg-content-light rounded-xl p-4">
+                        <h4 class="font-bold mb-3 flex items-center gap-2 text-white">
+                            <i class="fa-solid fa-receipt text-primary"></i>
+                            Change Summary
+                        </h4>
+            
+                        <div class="space-y-3">
+                            <!-- Status -->
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-muted">Proration</span>
+                                <span class="text-white font-medium"
+                                      x-text="tierChange.preview?.proration_behavior === 'immediate' ? 'Immediate (prorated)' : tierChange.preview?.proration_behavior === 'next_billing_period' ? 'At next renewal' : 'Immediate (no proration)'"></span>
+                            </div>
+            
+                            <!-- Prorated amount (if immediate) -->
+                            <div x-show="tierChange.preview?.proration_behavior === 'immediate'" class="flex items-center justify-between text-sm">
+                                <span class="text-muted">Due now</span>
+                                <span class="text-primary font-bold"
+                                      x-text="tierChange.preview?.prorated_amount ? formatCurrency(tierChange.preview.prorated_amount.presentment_prorated_amount ?? tierChange.preview.prorated_amount.prorated_amount, tierChange.preview.prorated_amount.presentment_currency ?? tierChange.preview.prorated_amount.currency) : ''"></span>
+                            </div>
+            
+                            <!-- Next billing amount -->
+                            <div class="flex items-center justify-between text-sm border-t border-white/5 pt-3">
+                                <span class="text-muted">Next renewal</span>
+                                <span class="text-white font-bold"
+                                      x-text="tierChange.preview?.next_billing_presentment_amount ? formatCurrency(tierChange.preview.next_billing_presentment_amount.total, tierChange.preview.next_billing_presentment_amount.currency) : (tierChange.preview?.next_billing_amount ? formatCurrency(tierChange.preview.next_billing_amount.total, tierChange.preview.next_billing_amount.currency) : '')"></span>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <!-- Lines detail -->
+                    <template x-if="tierChange.preview?.lines && tierChange.preview.lines.length > 0">
+                        <div class="bg-content-light rounded-xl p-4">
+                            <h4 class="font-bold mb-3 flex items-center gap-2 text-white text-sm">
+                                <i class="fa-solid fa-list text-primary"></i>
+                                Line Items
+                            </h4>
+                            <div class="space-y-4">
+                                <template x-for="line in tierChange.preview.lines" :key="line.id">
+                                    <div class="space-y-2">
+                                        <div class="flex items-center justify-between text-sm">
+                                            <div class="flex items-center gap-2">
+                                                <i x-show="line.is_deleted" class="fa-solid fa-minus text-red-400 text-xs"></i>
+                                                <i x-show="!line.is_deleted" class="fa-solid fa-plus text-emerald-400 text-xs"></i>
+                                                <span :class="line.is_deleted ? 'text-red-400 line-through' : 'text-white'" x-text="line.product?.name || 'Product'"></span>
+                                            </div>
+                                            <span class="text-muted" x-text="formatCurrency(line.presentment_amount?.total ?? line.amount?.total ?? 0, line.presentment_amount?.currency ?? line.amount?.currency)"></span>
+                                        </div>
+                    
+                                        <!-- Billing period usage bar -->
+                                        <div x-show="line.total_minutes && line.total_minutes > 0" class="space-y-1">
+                                            <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                                                <div class="h-full rounded-full transition-all duration-500"
+                                                     :class="line.is_deleted ? 'bg-red-400/60' : 'bg-primary/60'"
+                                                     :style="'width: ' + Math.round(((line.total_minutes - line.remaining_minutes) / line.total_minutes) * 100) + '%'">
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between text-xs text-muted">
+                                                <span x-text="Math.round(((line.total_minutes - line.remaining_minutes) / line.total_minutes) * 100) + '% of period used'"></span>
+                                                <span x-text="(() => {
+                                                    const days = Math.floor(line.remaining_minutes / 1440);
+                                                    const hours = Math.floor((line.remaining_minutes % 1440) / 60);
+                                                    if (days > 0) return days + 'd ' + hours + 'h remaining';
+                                                    if (hours > 0) return hours + 'h remaining';
+                                                    return line.remaining_minutes + 'm remaining';
+                                                })()"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+            
+                    <!-- Info banner for next_billing_period -->
+                    <div x-show="tierChange.preview?.proration_behavior === 'next_billing_period'"
+                         class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-3 text-center">
+                        <p class="text-sm text-blue-400">
+                            <i class="fa-solid fa-info-circle mr-1"></i>
+                            No payment required - change applies at your next renewal.
+                        </p>
+                    </div>
+            
+                    <!-- Action buttons -->
+                    <div class="flex gap-3">
+                        <button @click="modal.type = 'productInfo'; tierChange.preview = null;"
+                                class="px-5 bg-content-light shadow-2xl py-4 rounded-xl hover:bg-content transition-all">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <button @click="confirmTierChange(modal.data)"
+                                :disabled="tierChange.isLoading"
+                                class="flex-1 bg-primary btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span x-show="!tierChange.isLoading">Confirm Change</span>
+                            <span x-show="tierChange.isLoading" class="flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                                Processing...
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            
+                <!-- Loading state -->
+                <div x-show="tierChange.isLoading && !tierChange.preview" class="text-center py-8">
+                    <i class="fa-solid fa-spinner fa-spin text-3xl text-primary mb-4"></i>
+                    <p class="text-muted">Loading tier change preview...</p>
+                </div>
+            
+                <!-- Error state -->
+                <div x-show="tierChange.error && !tierChange.isLoading" class="text-center py-8">
+                    <i class="fa-solid fa-exclamation-triangle text-3xl text-red-400 mb-4"></i>
+                    <p class="text-red-400" x-text="tierChange.error"></p>
+                    <button @click="modal.type = 'productInfo'"
+                            class="mt-4 px-6 py-2 bg-content-light rounded-lg text-white hover:bg-content transition-all">
+                        Go Back
+                    </button>
+                </div>
+            </div>
+
+            <div x-show="modal.type === 'tierChangeVerification'" class="p-8">
+                <div class="text-center mb-6">
+                    <div class="w-20 h-20 bg-primary rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                        <i class="fa-solid fa-envelope text-2xl text-white"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white">Verify Your Identity</h2>
+                    <p class="text-muted mt-1">We sent a verification code to your email to confirm this change.</p>
+                    <p x-show="tierChange.verification.destination_hint" class="text-sm text-primary mt-2">
+                        <i class="fa-solid fa-envelope mr-1"></i>
+                        <span x-text="tierChange.verification.destination_hint"></span>
+                    </p>
+                </div>
+            
+                <div class="space-y-4">
+                    <div>
+                        <input type="text"
+                               x-model="tierChange.verification.code"
+                               @keydown.enter="confirmTierChange(modal.data, tierChange.verification.code)"
+                               maxlength="6"
+                               inputmode="numeric"
+                               pattern="[0-9]*"
+                               autocomplete="one-time-code"
+                               placeholder="Enter 6-digit code"
+                               class="px-4 py-4 bg-content-light w-full rounded-xl text-center text-2xl font-mono tracking-[0.5em] outline-none placeholder:text-gray-500 placeholder:text-base placeholder:tracking-normal focus:ring-2 focus:ring-primary/50 transition-all" />
+                    </div>
+            
+                    <!-- Error message -->
+                    <div x-show="tierChange.verification.error"
+                         class="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-center">
+                        <p class="text-sm text-red-400" x-text="tierChange.verification.error"></p>
+                    </div>
+            
+                    <div class="flex gap-3">
+                        <button @click="modal.type = 'tierChangePreview'; tierChange.verification = { required: false, destination_hint: null, code: '', error: null };"
+                                class="px-5 bg-content-light shadow-2xl py-4 rounded-xl hover:bg-content transition-all">
+                            <i class="fa-solid fa-arrow-left"></i>
+                        </button>
+                        <button @click="confirmTierChange(modal.data, tierChange.verification.code)"
+                                :disabled="tierChange.isLoading || tierChange.verification.code.length < 6"
+                                class="flex-1 bg-primary btn-shine text-white rounded-xl py-4 font-bold hover:opacity-75 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span x-show="!tierChange.isLoading">Verify & Confirm</span>
+                            <span x-show="tierChange.isLoading" class="flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                                Verifying...
+                            </span>
+                        </button>
+                    </div>
+            
+                    <p class="text-xs text-muted text-center mt-2">
+                        Didn't receive a code? Check your spam folder or contact PayNow support.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

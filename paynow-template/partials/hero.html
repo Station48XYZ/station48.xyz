@@ -1,0 +1,33 @@
+<header id="hero" class="store-hero">
+    <div class="store-hero-inner container">
+        <a href="/" class="store-brand" aria-label="{{ store.name }} store home">
+            {% if config("logo_url") != "" %}
+                <img src="{{ config("logo_url") }}" alt="{{ store.name }}" class="store-brand-logo" style="max-height: {{ config("logo_height") }}">
+            {% else %}
+                <span class="store-brand-name">{{ store.name }}</span>
+            {% endif %}
+            <span class="store-brand-label">Community Store</span>
+        </a>
+
+        <nav class="store-hero-actions" aria-label="Community navigation">
+            <a href="https://station48.xyz/" class="hero-link">Main Site</a>
+            {% if config("discord_url") != "" and config("discord_url") != "#" %}
+                <a id="discord" href="{{ config("discord_url") }}" target="_blank" rel="noopener noreferrer" class="hero-link hero-link-secondary">
+                    <i class="fa-brands fa-discord" aria-hidden="true"></i> Discord
+                    <span class="count" aria-label="Members online">0</span>
+                </a>
+            {% else %}
+                <span id="discord" hidden><span class="count">0</span></span>
+            {% endif %}
+            {% if config("server_ip") != "" %}
+                <button id="copy" type="button" class="hero-link server-copy" data-clipboard-text="{{ config("server_ip") }}{% if config("server_port") != "" %}:{{ config("server_port") }}{% endif %}">
+                    <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                    <span data-copy-label>Copy IP</span>
+                    <span class="count" aria-label="Players online">0</span>
+                </button>
+            {% else %}
+                <span id="copy" hidden><span class="count">0</span></span>
+            {% endif %}
+        </nav>
+    </div>
+</header>
