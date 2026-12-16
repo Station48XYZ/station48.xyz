@@ -29,6 +29,7 @@ const discordJson = new URL("/discord.json", siteUrl);
             type="application/json"
         />
         <title>{title}</title>
+        <slot name="head" />
     </head>
     <body>
         <div class="bg-orb orb-one" aria-hidden="true"></div>
