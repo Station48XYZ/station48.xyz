@@ -7,12 +7,10 @@ features.sort((a, b) => a.data.order - b.data.order);
 ---
 
 <section class="features container" id="features">
-    {
-        features.map((feature) => (
-            <article class="feature-card reveal">
-                <h2>{feature.data.title}</h2>
-                <p>{feature.data.description}</p>
-            </article>
-        ))
-    }
+    {features.map((feature) => (
+        <article class="feature-card reveal">
+            <h2>{feature.data.title}</h2>
+            <p>{feature.data.description}</p>
+        </article>
+    ))}
 </section>

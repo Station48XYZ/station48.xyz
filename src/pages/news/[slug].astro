@@ -31,13 +31,12 @@ const { Content } = await render(post);
 >
     <article class="news-post container">
         <p class="news-post-meta">
-            {post.data.category} • {
-                post.data.date.toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                })
-            }
+            {post.data.category} •{" "}
+            {post.data.date.toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+            })}
         </p>
         <h1>{post.data.title}</h1>
         <div class="news-post-content">

@@ -20,14 +20,18 @@ import { serverIp, modpackUrl, discordUrl, webstoreUrl } from "../consts";
                     class="button button-primary"
                     href={discordUrl}
                     target="_blank"
-                    rel="noopener noreferrer">Join Discord</a
+                    rel="noopener noreferrer"
                 >
+                    Join Discord
+                </a>
                 <a
                     class="button button-secondary"
                     href={modpackUrl}
                     target="_blank"
-                    rel="noopener noreferrer">Get Modpack</a
+                    rel="noopener noreferrer"
                 >
+                    Get Modpack
+                </a>
                 <!-- <a
                     class="button button-secondary"
                     href={webstoreUrl}
@@ -45,7 +49,9 @@ import { serverIp, modpackUrl, discordUrl, webstoreUrl } from "../consts";
                 <div class="server-row">
                     <div class="server-ip">
                         <code>{serverIp}</code>
-                        <span id="server-status" data-server-ip={serverIp}
+                        <span
+                            id="server-status"
+                            data-server-ip={serverIp}
                         ></span>
                         <span id="server-status-text"></span>
                     </div>

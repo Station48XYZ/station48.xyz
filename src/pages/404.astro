@@ -1,0 +1,87 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+    title="Page Not Found | Station48"
+    description="The page you are looking for could not be found."
+>
+    <section class="hero container">
+        <div class="error-layout">
+            <div class="error-number" aria-hidden="true">
+                404
+            </div>
+            <div class="error-panel">
+                <p class="eyebrow">Lost in the overworld?</p>
+                <h1>Page not found.</h1>
+                <p class="error-copy">
+                    Looks like this chunk hasn't been discovered. The page may
+                    have moved, or the address might be wrong.
+                </p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="/">
+                        Back to Home
+                    </a>
+                    <a class="button button-secondary" href="/news">
+                        Read the News
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</BaseLayout>
+
+<style>
+    .error-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 2rem;
+        min-height: 360px;
+    }
+
+    .error-number {
+        font-family: "VT323", monospace;
+        font-size: clamp(8rem, 19vw, 15rem);
+        line-height: 0.8;
+        text-align: center;
+        color: #fffef7;
+        text-shadow: 6px 6px 0 #1f2a3a;
+    }
+
+    .error-panel {
+        padding: clamp(1.25rem, 3vw, 2rem);
+        background: repeating-linear-gradient(
+            45deg,
+            var(--panel-stripe-1) 0 10px,
+            var(--panel-stripe-2) 10px 20px
+        );
+        border: 3px solid var(--panel-border);
+        box-shadow: var(--shadow);
+    }
+
+    .error-panel .eyebrow {
+        margin: 0;
+    }
+
+    .error-panel h1 {
+        color: var(--heading);
+        text-shadow: none;
+    }
+
+    .error-copy {
+        color: var(--muted);
+        max-width: 42ch;
+    }
+
+    @media (max-width: 640px) {
+        .error-layout {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .error-number {
+            font-size: clamp(7rem, 30vw, 10rem);
+        }
+    }
+</style>
