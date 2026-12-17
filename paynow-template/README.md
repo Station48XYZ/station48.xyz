@@ -11,6 +11,9 @@ Discord, colors, and store copy in the PayNow theme settings. An empty logo uses
 the store name as text. New installations default to Station48's server and
 Discord; existing PayNow settings may need to be updated separately.
 
+On desktop, categories and their subcategories appear directly in the sidebar;
+on smaller screens, they remain available through the Store Menu.
+
 Preview and test the home page, categories, product options, sign-in, cart, and
 checkout in PayNow before publishing. The Astro dev server does not render these
 templates.
